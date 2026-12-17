@@ -149,7 +149,7 @@ describe('verifyProposal: caps, open bounds, figure years and table rows', () =>
   });
 });
 
-describe('lead review file', () => {
+describe('manual review file', () => {
   it('a rejected constraint leaves the store and is recorded as withheld with the reason', async () => {
     const { writeFileSync } = await import('node:fs');
     const dir = mkdtempSync(path.join(tmpdir(), 'gate-constrain-'));
@@ -162,7 +162,7 @@ describe('lead review file', () => {
     writeFileSync(files.reviewFile, JSON.stringify({ rejected: [{ constraint_id: id, reason: 'test' }] }));
     const second = await runConstrain({ offline: true }, { client, rules: [rule('security_deposits')], docs: [doc], ...files });
     expect(second).toMatchObject({ verified: 0, withheld: 1, rules_without_constraint: ['ZZ-TEST-000001'] });
-    expect(readFileSync(files.withheldFile, 'utf8')).toContain('rejected in lead review: test');
+    expect(readFileSync(files.withheldFile, 'utf8')).toContain('rejected on manual review: test');
   });
 });
 

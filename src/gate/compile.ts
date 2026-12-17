@@ -258,7 +258,7 @@ export async function runConstrain(options: ConstrainOptions = {}, deps: Constra
   const review = readReview(deps.reviewFile ?? reviewPath());
   const rejected = new Map(review.rejected.map(r => [r.constraint_id, r.reason]));
   const kept = constraints.filter(c => !rejected.has(c.constraint_id));
-  for (const c of constraints) if (rejected.has(c.constraint_id)) withheld.push({ rule_id: c.rule_id, action: c.action, effect: c.effect, reason: `rejected in lead review: ${rejected.get(c.constraint_id)}`, proposed_quote: c.evidence_quote, model: c.model, prompt_version: c.prompt_version });
+  for (const c of constraints) if (rejected.has(c.constraint_id)) withheld.push({ rule_id: c.rule_id, action: c.action, effect: c.effect, reason: `rejected on manual review: ${rejected.get(c.constraint_id)}`, proposed_quote: c.evidence_quote, model: c.model, prompt_version: c.prompt_version });
   constraints.length = 0; constraints.push(...kept);
   writeConstraints(constraints, constraintFile); writeWithheld(withheld, withheldFile);
 
