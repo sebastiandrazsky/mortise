@@ -55,7 +55,7 @@ describe('official pack loaders', () => {
   });
 });
 
-describe('PROOF review regressions', () => {
+describe('date, status, header and store parsing edge cases', () => {
   it('rejects impossible calendar dates', async () => {
     const { PartialDateSchema, IsoDateSchema } = await import('../../../src/ordinal/contracts');
     for (const bad of ['2026-02-31', '2026-04-31', '2026-00', '2026-13', '2025-02-29', '26-01-01']) expect(PartialDateSchema.safeParse(bad).success, bad).toBe(false);

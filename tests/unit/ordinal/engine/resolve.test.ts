@@ -123,7 +123,7 @@ describe('resolver', () => {
   });
 });
 
-describe('resolver ambiguity (lead amendment after the first live run)', () => {
+describe('resolver ambiguity', () => {
   it('never settles candidates in two different places by taking the first one', async () => {
     const { runResolve } = await import('../../../../src/ordinal/resolve/index');
     const { mkdtempSync, readFileSync } = await import('node:fs'); const { tmpdir } = await import('node:os'); const pathMod = await import('node:path');

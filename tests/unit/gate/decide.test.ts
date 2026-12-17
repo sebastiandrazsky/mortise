@@ -207,7 +207,7 @@ describe('decide: known gaps', () => {
   });
 });
 
-describe('decide: limits whose figure is not one fixed number (added by the lead after the first live constraint pass)', () => {
+describe('decide: limits whose figure is not one fixed number', () => {
   const one = (c: Partial<Constraint>, value: number, asOf = ASOF) => {
     const d = run([entry('R1', {}, [constraint(c)])], { value, asOf });
     return { decision: d.decision, code: d.review[0]?.code ?? null };

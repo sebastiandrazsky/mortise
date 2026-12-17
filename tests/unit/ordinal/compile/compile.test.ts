@@ -234,7 +234,7 @@ describe('long documents', () => {
   });
 });
 
-describe('effective-date guard at extraction (lead amendment after the independent audit)', () => {
+describe('effective-date guard at extraction', () => {
   it('drops an effective date the document gives only as the latest amendment or a rate period, and says why', async () => {
     const { effectiveDateContext, REJECTED_DATE_REASON } = await import('../../../../src/ordinal/dates');
     const statute = 'SOURCE: https://x.test/s\nRETRIEVED: 2026-10-01\n\nA landlord shall not demand more than one month of rent as security.\n(Amended by Stats. 2025, Ch. 340, Sec. 1. (AB 414) Effective January 1, 2026.)\n';

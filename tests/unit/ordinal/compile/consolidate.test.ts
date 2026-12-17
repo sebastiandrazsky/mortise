@@ -188,7 +188,7 @@ describe('consolidation', () => {
   });
 });
 
-describe('date resolution across documents of one law (lead amendment)', () => {
+describe('date resolution across documents of one law', () => {
   it('takes a date the primary lacks from an agreeing co-member, records where it came from, and never calls that a conflict', async () => {
     const { mergeGroup } = await import('../../../../src/ordinal/compile/merge');
     const base = { verified: true, conflict_flag: false, conflict_note: null, status_basis: null, legal_status: 'enacted', repeal_date: null, also_supported_by: [], source_url: 'u', quoted_span: 'q'.repeat(30), key_value: null, coverage: { requires: [], exempt_if: [], summary: null, exemptions_summary: null } } as never as import('../../../../src/ordinal/contracts').InternalRule;
@@ -209,7 +209,7 @@ describe('date resolution across documents of one law (lead amendment)', () => {
   });
 });
 
-describe('status, dates and coverage across documents of one law (lead amendment after the extraction audit)', () => {
+describe('status, dates and coverage across documents of one law', () => {
   type R = import('../../../../src/ordinal/contracts').InternalRule;
   const none = { requires: [], exempt_if: [], summary: null, exemptions_summary: null };
   const base = { verified: true, conflict_flag: false, conflict_note: null, status_basis: null, legal_status: 'enacted', enacted_date: null, effective_date: null, repeal_date: null, key_value: null, coverage: none, also_supported_by: [], source_url: 'u', quoted_span: 'q'.repeat(30), source_origin: 'official_captured' } as never as R;
@@ -248,7 +248,7 @@ describe('status, dates and coverage across documents of one law (lead amendment
   });
 });
 
-describe('an effective date the primary document itself states (lead amendment for a statute whose text gives only an applicability clause)', () => {
+describe('an effective date the primary document itself states, for a statute whose text gives only an applicability clause', () => {
   type R = import('../../../../src/ordinal/contracts').InternalRule;
   const none = { requires: [], exempt_if: [], summary: null, exemptions_summary: null };
   const base = { verified: true, conflict_flag: false, conflict_note: null, status_basis: null, legal_status: 'enacted', enacted_date: null, effective_date: null, repeal_date: null, key_value: null, coverage: none, also_supported_by: [], source_url: 'u', quoted_span: 'q'.repeat(30), source_origin: 'official_captured' } as never as R;

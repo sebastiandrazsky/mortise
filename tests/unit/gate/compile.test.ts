@@ -111,7 +111,7 @@ describe('runConstrain', () => {
   });
 });
 
-describe('verifyProposal: guards added after reading the first live pass', () => {
+describe('verifyProposal: caps, open bounds, figure years and table rows', () => {
   const TEXT2 = [
     'SOURCE: https://example.test/code/20', '',
     'Section 20. A landlord shall not demand a storage deposit exceeding one month\'s rent.',
