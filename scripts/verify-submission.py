@@ -14,7 +14,7 @@ changes = json.loads((OUT / 'changes.json').read_text())
 rules = rules_doc.get('rules') if isinstance(rules_doc, dict) else None
 if not isinstance(rules, list): bad('rules.json is not {"rules": [...]}'); rules = []
 
-# 1. every record against the official schema (hand-rolled draft 2020-12 subset: required, enum, type, pattern, minLength, min/max, items)
+# Schema check with a hand-rolled subset of draft 2020-12: required, enum, type, pattern, minLength, min/max, items.
 def typed(value, t):
     types = t if isinstance(t, list) else [t]
     ok = {'string': isinstance(value, str), 'null': value is None, 'object': isinstance(value, dict), 'array': isinstance(value, list),
@@ -41,7 +41,7 @@ for r in rules:
     for other in r.get('overrides', []):
         if other not in ids: bad(f'{r["team_rule_id"]}: overrides unknown rule {other}')
 
-# 2. every quote is a literal substring of the file its source_doc_id names; URL and document agree
+# Every quote must be a literal substring of the file its source_doc_id names, and the URL must match the file header.
 def source_text(doc_id):
     for pattern in (f'official/pack/corpus/text/{doc_id}.txt', f'supplemental/text/{doc_id}.txt', f'store/ingested/{doc_id}_*'):
         hits = sorted(glob.glob(str(ROOT / pattern)))
@@ -56,7 +56,7 @@ for r in rules:
     head = re.search(r'^SOURCE:[ \t]*(\S+)', text[:2000], re.M)
     if head and not head.group(1).startswith('ingested:') and head.group(1) != r['source_url']: bad(f'{r["team_rule_id"]}: source_url differs from the file header')
 
-# 3. lookups: all 500 addresses, exact row shape, known rules, legal results
+# Lookups: all 500 addresses, exact row shape, known rules, legal results.
 addresses = [row['address_id'] for row in csv.DictReader(open(PACK / 'data/sample_addresses.csv', encoding='utf-8-sig'))]
 lookups = lookups_doc.get('lookups', {})
 if not re.fullmatch(r'\d{4}-\d{2}-\d{2}', str(lookups_doc.get('as_of', ''))): bad('lookups.json has no as_of date')
@@ -80,7 +80,7 @@ for address, entries in lookups.items():
         if res == 'applies' and s != 'in_force': bad(f'{address}/{rid}: applies but status is {s}')
         if res == 'pending' and s != 'pending' or res == 'not_yet_effective' and s != 'not_yet_effective': bad(f'{address}/{rid}: result {res} but status is {s}')
 
-# 4. changes: the official test ids, the three keys, sorted known addresses, flagged subset of the sample
+# Changes: every official test id, exactly three keys, and sorted, unique ids from the sample.
 tests = [t['test_id'] for t in json.loads((PACK / 'dev/change_tests.json').read_text())]
 for t in tests:
     if t not in changes: bad(f'changes.json lacks {t}'); continue

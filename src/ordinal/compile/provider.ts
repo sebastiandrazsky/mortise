@@ -1,4 +1,4 @@
-// The real model client. Never constructed by tests; the lead exercises it on the first live run.
+// The real model client. Tests never construct it, so only a live compile run exercises this code.
 import { spawn } from 'node:child_process';
 import { mkdtempSync } from 'node:fs';
 import { tmpdir } from 'node:os';

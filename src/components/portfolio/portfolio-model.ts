@@ -55,10 +55,9 @@ export function screenUrl(key: RequestKey): string {
 }
 
 const byText = (a: string, b: string) => a.localeCompare(b, 'en');
-/** Unresolved cities sort last in either direction. */
+/** Unresolved cities sort last. */
 const byCity = (a: Row, b: Row) => (a.legal_city === b.legal_city ? 0 : a.legal_city === null ? 1 : b.legal_city === null ? -1 : byText(a.legal_city, b.legal_city));
 const byDecision = (a: Row, b: Row) => ORDER.indexOf(a.decision) - ORDER.indexOf(b.decision);
-/** The default order: decision, then city, then street. */
 export const compareDefault = (a: Row, b: Row) => byDecision(a, b) || byCity(a, b) || byText(a.street_address, b.street_address);
 
 export type SortKey = 'property' | 'city' | 'decision' | 'reason';

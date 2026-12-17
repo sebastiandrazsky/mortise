@@ -80,12 +80,12 @@ const CONDITIONAL = /\b(as part of an? (?:contract|agreement)|contract, combinat
 // A quote offered as a ban must itself forbid; a quote offered as a duty must itself require. A fragment, a heading or a table row does neither.
 const FORBIDS = /\b(unlawful|illegal|prohibit\w*|forbid\w*|forbidden|shall not|may not|must not|cannot|can not|can no longer|not (?:be )?(?:permitted|allowed)|no (?:person|landlord|lessor|owner|agent)\b[^.]*\b(?:shall|may))\b/i;
 const REQUIRES = /\b(shall|must|required?|requires|has to|have to|obligated)\b/i;
-// A cap the text lets rise without stating the result. Above such a cap nothing can be computed.
 const NO_BAN_WORDS = 'the quote offered as a ban contains no words that forbid';
 const NO_DUTY_WORDS = 'the quote offered as a duty contains no words that require';
+// A cap the text lets rise without stating the result. Above such a cap nothing can be computed.
 const ADJUSTABLE = /\b(adjust\w*|consumer price index|cpi|indexed|index(?:ing|ation)?)\b/i;
 
-/** Constraints the lead rejected on reading them, by id, with the reason. Data, not code: it can only remove a constraint. */
+/** Constraints rejected on manual review, by id, with the reason. Data, not code: it can only remove a constraint. */
 export type ReviewFile = { rejected: { constraint_id: string; reason: string }[] };
 export const reviewPath = () => path.join(path.dirname(GATE_PATHS.constraints), 'constraints.review.json');
 function readReview(file: string): ReviewFile {
@@ -254,7 +254,7 @@ export async function runConstrain(options: ConstrainOptions = {}, deps: Constra
   const done = new Set(perRule.keys());
   const constraints = [...read<Constraint>(constraintFile).filter(c => !done.has(c.rule_id) && allRules.some(r => r.team_rule_id === c.rule_id)), ...[...perRule.values()].flatMap(v => v.constraints)];
   const withheld = [...read<WithheldConstraint>(withheldFile).filter(c => !done.has(c.rule_id) && allRules.some(r => r.team_rule_id === c.rule_id)), ...[...perRule.values()].flatMap(v => v.withheld)];
-  // The lead's reading of the records: a rejected constraint moves to the withheld file and never decides.
+  // A constraint rejected on manual review moves to the withheld file and never decides.
   const review = readReview(deps.reviewFile ?? reviewPath());
   const rejected = new Map(review.rejected.map(r => [r.constraint_id, r.reason]));
   const kept = constraints.filter(c => !rejected.has(c.constraint_id));

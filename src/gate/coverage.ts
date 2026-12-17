@@ -18,7 +18,7 @@ export function computeKnownGaps(rules: InternalRule[], cases: ChangeCase[], man
   const gaps = new Map<string, KnownGap>();
   const add = (jurisdiction: string, category: Category, text: string) => { const key = `${jurisdiction}|${category}`; if (!gaps.has(key)) gaps.set(key, { jurisdiction, category, text }); };
 
-  // 1. A change test names a rule by label and the store has none: the corpus lacks that jurisdiction's rule for that category.
+  // A change test names a rule by label and the store has none: the corpus lacks that jurisdiction's rule for that category.
   const codes = categoryCodes();
   for (const c of cases) {
     for (const selection of selectRules(c, rules)) {
@@ -30,7 +30,7 @@ export function computeKnownGaps(rules: InternalRule[], cases: ChangeCase[], man
     }
   }
 
-  // 2. Every listed source for a jurisdiction is unreadable: its categories without a stored rule are unknown, not empty.
+  // Every listed source for a jurisdiction is unreadable: its categories without a stored rule are unknown, not empty.
   const byJurisdiction = new Map<string, ManifestRow[]>();
   for (const row of manifest) byJurisdiction.set(row.jurisdictions, [...(byJurisdiction.get(row.jurisdictions) ?? []), row]);
   for (const [jurisdiction, rows] of byJurisdiction) {
@@ -46,7 +46,6 @@ export function computeKnownGaps(rules: InternalRule[], cases: ChangeCase[], man
 export const gapsFor = (gaps: KnownGap[], jurisdictions: string[], category: Category): KnownGap[] =>
   gaps.filter(g => g.category === category && jurisdictions.includes(g.jurisdiction));
 
-/** Manifest rows for a property's state and legal city. */
 export function sourceCounts(manifest: ManifestRow[], jurisdictions: string[], supplementalIds: ReadonlySet<string>): { sources_read: number; sources_unreadable: number } {
   const rows = manifest.filter(r => jurisdictions.includes(r.jurisdictions));
   const read = rows.filter(r => isReadable(r, supplementalIds)).length;

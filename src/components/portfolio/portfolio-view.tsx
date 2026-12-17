@@ -54,7 +54,6 @@ export function PortfolioView({ initial }: { initial: PortfolioInitial }) {
   const dateText = dateIssue ?? (dateServer || null);
   const paramText = paramIssue ?? (paramServer || null);
 
-  // State lives in the URL.
   useEffect(() => { window.history.replaceState(null, '', screenUrl({ action, asOf, param: spec.parameter ? param : '' })); }, [action, asOf, param, spec.parameter]);
 
   // Each valid change re-posts after a short wait; the superseded request is aborted.

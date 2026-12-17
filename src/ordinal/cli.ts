@@ -1,4 +1,4 @@
-// Lead-owned. `npm run ordinal -- <command>`. Routes to module entry points; holds no pipeline logic.
+// `npm run ordinal -- <command>`. Routes to module entry points; holds no pipeline logic.
 import nextEnv from '@next/env';
 // @next/env is CommonJS: under tsx's ESM loading only the default export exists.
 nextEnv.loadEnvConfig(process.cwd());

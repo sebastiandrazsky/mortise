@@ -17,7 +17,7 @@ export function errorResponse(error: GateError, extra: Record<string, string> = 
 }
 export const methodNotAllowed = (allow: string) => errorResponse(new GateError('method_not_allowed', 405, `Use ${allow} on this path.`), { Allow: allow });
 
-/** Reads the body as text, measures bytes, then parses and validates. */
+/** Content-Length can be missing or wrong, so the size is checked again on the bytes actually read. */
 export async function readBody<T>(request: Request, schema: ZodType<T>): Promise<T> {
   const declared = Number(request.headers.get('content-length'));
   if (Number.isFinite(declared) && declared > MAX_BODY_BYTES) throw new GateError('body_too_large', 413, `The request body must be at most ${MAX_BODY_BYTES} bytes.`);

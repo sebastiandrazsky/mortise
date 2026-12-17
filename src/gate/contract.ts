@@ -1,4 +1,4 @@
-// The gate's wire contract. Lead-owned and frozen: the API, the decision function and the interface all import it.
+// The gate's wire contract. The API, the decision function and the interface all import it.
 // Shapes follow the subject / action / resource / context naming of the OpenID AuthZEN Authorization API; no conformance is claimed.
 import { z } from 'zod';
 import type { Category } from '../ordinal/contracts';
@@ -111,7 +111,7 @@ export function canonicalRequest(req: CheckRequest, asOf: string): CheckRequest 
   };
 }
 
-// ---- Typed constraints: the second compile step. A model proposes them; only mechanically verified ones decide. ----
+// Typed constraints come from the second compile step. A model proposes them; only mechanically verified ones decide.
 export const EFFECTS = ['prohibit', 'limit', 'obligation', 'none'] as const;
 export const EffectSchema = z.enum(EFFECTS);
 export type Effect = z.infer<typeof EffectSchema>;
@@ -157,7 +157,6 @@ export const WithheldConstraintSchema = z.strictObject({
 });
 export type WithheldConstraint = z.infer<typeof WithheldConstraintSchema>;
 
-// ---- Response ----
 export const REVIEW_CODES = ['missing_fact', 'cutoff_ambiguous', 'unverifiable_condition', 'coverage_gap', 'conflict', 'conditional_prohibition', 'limit_not_computable', 'constraint_not_modeled'] as const;
 export const ReviewCodeSchema = z.enum(REVIEW_CODES);
 export type ReviewCode = z.infer<typeof ReviewCodeSchema>;
@@ -230,7 +229,7 @@ export const CheckBatchResponseSchema = z.strictObject({
 });
 export type CheckBatchResponse = z.infer<typeof CheckBatchResponseSchema>;
 
-// ---- Envelope: the same decision function, evaluated over what a request leaves open (the amount, a missing fact, the date). ----
+// Envelope: the same decision function, evaluated over what a request leaves open (the amount, a missing fact, the date).
 /** A check request whose numeric parameter may be left out. A parameter of another action is still an error. */
 export const EnvelopeRequestSchema = z.strictObject({
   subject: SubjectSchema,

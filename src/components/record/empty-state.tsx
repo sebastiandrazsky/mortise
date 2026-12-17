@@ -23,7 +23,6 @@ export function EmptyState({ loading, examples, cases, asOf, onExample }: {
   const pipeline = useApi<PipelineResponse>('/api/pipeline');
   const metrics = pipeline.data?.selfcheck?.metrics;
   const n = (key: string) => (typeof metrics?.[key] === 'number' ? (metrics[key] as number) : 0);
-  // Each change case at the latest date it looks at, in date order.
   const tracked = cases.map(c => ({ c, at: [...c.dates].sort().at(-1) ?? '' })).filter(t => isIsoDate(t.at)).sort((a, b) => (a.at < b.at ? -1 : a.at > b.at ? 1 : 0));
   return (
     <div className="empty">

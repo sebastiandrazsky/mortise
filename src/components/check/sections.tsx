@@ -295,7 +295,7 @@ export function Payload({ request, response, envelopeRequest, envelope, open }: 
   );
 }
 
-// ---- Envelope: the same decision, over what the request leaves open. Every word below is computed from the response. ----
+// Envelope: the same decision over what the request leaves open. Every word below is computed from the response.
 type EnvelopeOutcome = { decision: Decision | null; intervals: EnvelopeInterval[] | null };
 const FACT_PHRASE: Record<string, string> = { units: 'the number of units', year_built: 'the year built' };
 const amountText = (value: number, unit: string) => (unit === 'US dollars' ? `$${value}` : `${value} ${value === 1 ? 'month' : 'months'}`);

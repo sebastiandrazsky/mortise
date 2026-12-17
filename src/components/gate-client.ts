@@ -20,7 +20,6 @@ async function post<T>(path: string, body: unknown, signal?: AbortSignal): Promi
 export const postCheck = (request: CheckRequest, signal?: AbortSignal) => post<CheckResponse>('/api/v1/check', request, signal);
 export const postEnvelope = (request: EnvelopeRequest, signal?: AbortSignal) => post<EnvelopeResponse>('/api/v1/envelope', request, signal);
 export const postChecks = (request: CheckBatchRequest, signal?: AbortSignal) => post<CheckBatchResponse>('/api/v1/checks', request, signal);
-/** The curl that reproduces a request against this server. */
 export const curlFor = (origin: string, path: string, body: unknown) => `curl -s -X POST ${origin}${path} \\\n  -H 'content-type: application/json' \\\n  -d '${JSON.stringify(body)}'`;
 /** A link is only rendered for http and https; anything else is shown as text. A source header is untrusted input. */
 export const safeHref = (url: string | null | undefined): string | null => (url && /^https?:\/\//i.test(url) ? url : null);

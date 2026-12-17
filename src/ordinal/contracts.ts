@@ -1,4 +1,4 @@
-// FROZEN CONTRACT. Lead-owned. Workers import from here and never redefine these shapes.
+// Shared data shapes. Every module imports them from here and none redefines them.
 // Official submission shapes live in official/pack/schema and official/pack/submission_templates; these are internal supersets.
 import { z } from 'zod';
 
@@ -140,7 +140,7 @@ export const ApplyResultSchema = z.object({
   address_id: z.string(),
   team_rule_id: z.string(),
   result: ResultSchema,
-  /** Machine code for the deciding reason, e.g. 'covered', 'outside_jurisdiction', 'missing_year_built', 'cutoff_year_ambiguous', 'status_pending'. */
+  /** Machine code for the deciding reason: one of REASON_CODES in apply/explain.ts. */
   reason_code: z.string(),
   missing_facts: z.array(z.string()),
   caveats: z.array(z.string()),

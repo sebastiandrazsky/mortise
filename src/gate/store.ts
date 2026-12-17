@@ -1,4 +1,4 @@
-// Where the gate's own compiled data lives, and the version stamp of everything a decision rests on. Lead-owned.
+// Where the gate's own compiled data lives, and the version stamp of everything a decision rests on.
 import { createHash } from 'node:crypto';
 import { existsSync, readFileSync, writeFileSync } from 'node:fs';
 import path from 'node:path';

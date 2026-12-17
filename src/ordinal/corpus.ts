@@ -1,4 +1,4 @@
-// FROZEN CONTRACT. Lead-owned. Shared loaders and file locations; no module reads the pack or the store any other way.
+// Shared loaders and file locations; no module reads the pack or the store any other way.
 import { readFileSync, writeFileSync, existsSync, mkdirSync } from 'node:fs';
 import path from 'node:path';
 import { AddressSchema, InternalRuleSchema, JurisdictionStackSchema, type Address, type InternalRule, type JurisdictionStack } from './contracts';

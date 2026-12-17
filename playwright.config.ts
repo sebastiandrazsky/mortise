@@ -1,5 +1,5 @@
 import { defineConfig, devices } from '@playwright/test';
-// scripts/ops.py gives each worker its own E2E_PORT; the lead checkout and merge gate use the default.
+// E2E_PORT lets two checkouts run the browser tests at the same time.
 const port = Number(process.env.E2E_PORT) || 3100;
 export default defineConfig({
   testDir: './tests/e2e', workers: 1, retries: 0,

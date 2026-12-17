@@ -1,8 +1,8 @@
-// FROZEN CONTRACT. Lead-owned. Signatures of the module entry points the CLI and the UI call.
+// Signatures of the module entry points the CLI and the UI call.
 // Each module's index.ts must export exactly these names with these types.
 import type { Address, ApplyResult, InternalRule, JurisdictionStack } from './contracts';
 
-// ---- compile (BUILD-1): src/ordinal/compile/index.ts ----
+// compile: src/ordinal/compile/index.ts
 export type CompileOptions = {
   /** Restrict to these doc_ids. Default: every supplied captured text plus every supplemental text. */
   docs?: string[];
@@ -28,27 +28,27 @@ export type CompileReport = {
 };
 export type RunCompile = (options: CompileOptions) => Promise<CompileReport>;
 
-// ---- resolve (BUILD-2): src/ordinal/resolve/index.ts ----
+// resolve: src/ordinal/resolve/index.ts
 export type ResolveOptions = { ids?: string[]; /** Use cached geocoder responses only. */ offline?: boolean };
 export type ResolveReport = { total: number; by_method: Record<string, number>; unresolved: string[] };
 export type RunResolve = (options: ResolveOptions) => Promise<ResolveReport>;
 
-// ---- apply (BUILD-2): src/ordinal/apply/index.ts ----
+// apply: src/ordinal/apply/index.ts
 /** Coverage and status of one rule at one address, ignoring every other rule. Pure and deterministic. */
 export type ApplyRule = (rule: InternalRule, address: Address, stack: JurisdictionStack, asOf: string) => ApplyResult;
 /** All rules at one address, including cross-rule precedence (`superseded`) and conflict flags. Returns one result per rule, `not_applicable` included. Pure and deterministic. */
 export type ApplyAddress = (rules: InternalRule[], address: Address, stack: JurisdictionStack, asOf: string) => ApplyResult[];
 
-// ---- export (BUILD-2): src/ordinal/export/index.ts ----
+// export: src/ordinal/export/index.ts
 export type ExportOptions = { asOf?: string; outDir?: string };
 export type ExportReport = { as_of: string; rules: number; rules_withheld_unverified: number; addresses: number; lookup_rows: number; schema_errors: string[]; files: string[] };
 export type RunExport = (options: ExportOptions) => Promise<ExportReport>;
 
-// ---- selfcheck (BUILD-2): src/ordinal/selfcheck/index.ts ----
+// selfcheck: src/ordinal/selfcheck/index.ts
 export type SelfcheckReport = { ok: boolean; metrics: Record<string, number | string>; failures: string[] };
 export type RunSelfcheck = () => Promise<SelfcheckReport>;
 
-// ---- diff (change engine): src/ordinal/diff/index.ts ----
+// diff: src/ordinal/diff/index.ts
 /** One change case as the official dev/change_tests.json states it; extra cases (store/change_cases.json) may also select by team_rule_ids or source_doc_ids. */
 export type ChangeCase = {
   test_id: string; title?: string; type: 'as_of' | 'boundary' | 'pending' | 'negative' | string;

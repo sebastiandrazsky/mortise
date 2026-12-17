@@ -59,7 +59,7 @@ function MetricValue({ value }: { value: number | string }) {
   return <>{String(v)}</>;
 }
 
-// What the self-check refuses to pass. These are the invariants `ordinal selfcheck` enforces.
+// The invariants `ordinal selfcheck` enforces.
 const CHECKS = [
   'Every exported quote is still the exact slice of its source document.',
   'Every rule record matches the official schema.',

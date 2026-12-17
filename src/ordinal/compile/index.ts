@@ -197,5 +197,5 @@ function buildRecord(doc: SourceDoc, raw: RawRule, v: Verification, repaired: st
   };
 }
 
-// Compile-time proof that the optional second argument keeps the frozen entry point signature.
+// Compile-time check that runCompile, with its optional deps argument, still fits the RunCompile type.
 export const _runCompileMatchesContract: RunCompile = runCompile;

@@ -17,7 +17,7 @@ export const applyRule: ApplyRule = (rule, address, stack, asOf) => {
   const base = { address_id: address.address_id, team_rule_id: rule.team_rule_id, conflict_flag: false, conflict_note: null };
   const finish = (result: ApplyResult['result'], code: ReasonCode, o: { deciding?: Parameters<typeof explain>[0]['deciding']; missing?: string[]; caveats?: string[]; open?: boolean } = {}): ApplyResult => {
     const missing = o.missing ?? []; const caveats = o.caveats ?? [];
-    // Transparency: when the unit count is empty but the assessor's use description states bounds, say so and say whether they were used.
+    // When the unit count is empty but the assessor's use description states bounds, say so and say whether they were used.
     const min = address.units_min ?? null; const max = address.units_max ?? null;
     const hint = missing.includes('units') && address.units === null && min !== null
       ? ` The assessor's use description ("${address.use_description}") indicates ${max === null ? `${min} or more units` : max === min ? `${min} units` : `${min} to ${max} units`}; that is not treated as a unit count.`
@@ -32,7 +32,7 @@ export const applyRule: ApplyRule = (rule, address, stack, asOf) => {
     };
   };
 
-  // Rule 6: an unresolved stack does not know the city, so a city rule of the stack's state cannot be ruled out.
+  // docs/CONTRACTS.md rule 6: an unresolved stack does not know the city, so a city rule of the stack's state cannot be ruled out.
   const cityUnknown = levelOf(rule.jurisdiction) === 'city' && stack.method === 'unresolved' && stateOf(rule.jurisdiction) === stack.state;
   if (!cityUnknown && !covers(rule, stack)) return finish('not_applicable', 'outside_jurisdiction');
   const status = deriveStatus(rule, asOf);
@@ -62,7 +62,7 @@ export const applyAddress: ApplyAddress = (rules, address, stack, asOf) => {
   const notes = new Map<string, string[]>();
   const flag = (id: string, note: string) => notes.set(id, [...(notes.get(id) ?? []), note]);
 
-  // Rule 7a: yields_to_stricter_local.
+  // docs/CONTRACTS.md rule 7: yields_to_stricter_local.
   for (const e of entries) {
     const { rule, result } = e;
     if (levelOf(rule.jurisdiction) !== 'state' || rule.precedence.relation !== 'yields_to_stricter_local') continue;
@@ -79,7 +79,7 @@ export const applyAddress: ApplyAddress = (rules, address, stack, asOf) => {
     };
   }
 
-  // Rule 7b: preempts_local conflicts, at any status.
+  // docs/CONTRACTS.md rule 7: preempts_local conflicts, at any status.
   for (const e of entries) {
     const { rule, result } = e;
     if (levelOf(rule.jurisdiction) !== 'state' || rule.precedence.relation !== 'preempts_local' || result.result === 'not_applicable') continue;

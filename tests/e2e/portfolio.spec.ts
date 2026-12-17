@@ -142,7 +142,6 @@ test('a cell links to the Check screen with its property, the action and the dat
   await cell.click();
   await asked;
 
-  // A table row links the same way.
   await page.goto(screen(action, AS_OF, 2));
   const link = rows(page).first().getByRole('link');
   await expect(link).toHaveAttribute('href', /^\/\?action=collect_security_deposit&property=.+&as_of=2026-10-01&amount=2$/);
@@ -161,7 +160,6 @@ test.describe('table', () => {
     const firstDecision = ORDER.find(d => expected.counts[d] > 0)!;
     await expect(rows(page).first().getByTestId('decision-word')).toHaveText(firstDecision);
 
-    // Sort by legal city.
     await page.getByRole('columnheader', { name: 'Legal city' }).getByRole('button').click();
     await expect(page.getByRole('columnheader', { name: 'Legal city' })).toHaveAttribute('aria-sort', 'ascending');
     const cities = expected.results.map(r => r.legal_city).filter((c): c is string => c !== null).sort(cmp);
@@ -170,7 +168,6 @@ test.describe('table', () => {
     await expect(page.getByRole('columnheader', { name: 'Legal city' })).toHaveAttribute('aria-sort', 'descending');
     await expect(rows(page).first().locator('td').nth(1)).toHaveText(cities[cities.length - 1]);
 
-    // Filter by one decision, the one with the most properties.
     const chosen = [...ORDER].sort((x, y) => expected.counts[y] - expected.counts[x])[0];
     const filter = page.getByTestId(`pf-filter-${chosen}`);
     await expect(filter).toContainText(String(expected.counts[chosen]));
@@ -179,7 +176,6 @@ test.describe('table', () => {
     await expect(rows(page)).toHaveCount(Math.min(50, expected.counts[chosen]));
     for (const word of await rows(page).getByTestId('decision-word').allTextContents()) expect(word).toBe(chosen);
 
-    // Unpressing shows everything again.
     await filter.click();
     await expect(rows(page)).toHaveCount(Math.min(50, expected.evaluated));
   });
@@ -220,7 +216,6 @@ test.describe('keyboard', () => {
     await expect(action).toBeFocused();
     await ringed(action);
 
-    // The date field, then on to the first change point.
     await tabTo(page, page.getByLabel('As of'), 2);
     await ringed(page.getByLabel('As of'));
     const first = points(page).getByRole('button').first();
@@ -231,7 +226,6 @@ test.describe('keyboard', () => {
     await expect(first).toHaveAttribute('aria-pressed', 'true');
     expect(date).toMatch(/: /);
 
-    // A filter button: Space presses it, Enter releases it.
     const block = page.getByTestId('pf-filter-BLOCK');
     await block.focus();
     await page.keyboard.press('Shift+Tab');
@@ -243,7 +237,6 @@ test.describe('keyboard', () => {
     await page.keyboard.press('Enter');
     await expect(block).toHaveAttribute('aria-pressed', 'false');
 
-    // Tab from a filter button reaches the first sort button.
     const propertySort = page.getByRole('columnheader', { name: 'Property' }).getByRole('button');
     await page.getByTestId('pf-filter-PASS').focus();
     await tabTo(page, propertySort, 3);

@@ -2,7 +2,7 @@
 import { useMemo } from 'react';
 import { cellName, countWords, groupByCity, propertyLink, type RequestKey, type Row } from './portfolio-model';
 
-/** One 12px link per property, grouped by legal city. The shape of a cell carries the decision as well as its colour. */
+/** One link per property, grouped by legal city. The shape of a cell carries the decision as well as its colour. */
 export function PortfolioGrid({ rows, request, flash }: { rows: Row[]; request: RequestKey; flash: Set<string> | null }) {
   const groups = useMemo(() => groupByCity(rows), [rows]);
   return (

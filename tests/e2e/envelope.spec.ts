@@ -50,7 +50,7 @@ test('an empty amount shows the envelope alone; supplying the deciding fact give
   await expect(page.getByTestId('envelope-permitted')).toContainText(`Up to ${allowed[0].to} months of rent`);
   await expect(section).toContainText(allowed[0].bound_text!);
 
-  // With an amount the decision returns, and it is the one the envelope gives for that amount.
+  // With an amount the decision reappears, and it matches the envelope's decision for that amount.
   const over = Math.min(allowed[0].to + 0.5, 12);
   await page.locator('#ck-parameter').fill(String(over));
   const point = await envelope(request, body('collect_security_deposit', property.address_id, { units: 24, amount: over }));

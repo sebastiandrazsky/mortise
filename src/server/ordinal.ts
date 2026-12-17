@@ -1,4 +1,4 @@
-// Lead-owned. The one place the web app reads the committed store. No model call happens at request time.
+// The one place the web app reads the committed store. No model call happens at request time.
 import { loadAddresses, loadOfficialDocs, loadSupplementalDocs, quoteMatchesSource, readRuleStore, readStacks, PATHS, type SourceDoc } from '../ordinal/corpus';
 import { loadIngestedDocs } from '../ordinal/compile/ingest';
 import { existsSync, readFileSync } from 'node:fs';

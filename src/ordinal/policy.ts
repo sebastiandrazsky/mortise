@@ -1,4 +1,4 @@
-// Lead-owned. Judgement calls that change answers, in one place, so each can be switched and re-exported in a minute.
+// Judgement calls that change answers, in one place, so each can be switched and re-exported in a minute.
 export const POLICY = {
   /**
    * When the unit count is empty, use the bounds the assessor use description states ("APT 7-30 UNITS", "(5+ units)", "6U")

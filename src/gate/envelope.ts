@@ -72,7 +72,6 @@ export function envelope(request: EnvelopeRequest, data: GateData): EnvelopeResp
     return { decision: e.decided.decision, intervals: null, evaluations: [e] };
   };
 
-  // The requested point (when there is one) and the amount axis on the requested date.
   const point = open ? null : at(requested, asOf, supplied);
   const amounts = parameter ? sweep(asOf, supplied) : null;
   const present: Evaluation[] = [...(point ? [point] : []), ...(amounts?.evaluations ?? [])];

@@ -1,4 +1,4 @@
-// FROZEN CONTRACT. Lead-owned. The only place a rule's status for a query date is derived.
+// The only place a rule's status for a query date is derived.
 import { isRealPartialDate, type InternalRule, type OfficialStatus } from './contracts';
 
 /** Earliest day a partial date can mean: '2027' -> '2027-01-01', '2027-07' -> '2027-07-01'. */

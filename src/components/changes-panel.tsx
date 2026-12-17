@@ -10,7 +10,6 @@ type CaseRow = ChangesResponse['cases'][number];
 const NO_CITY = 'no legal city found';
 const pct = (f: number) => `${(f * 100).toFixed(3)}%`;
 
-/** Counts ids per legal city, using the legal_city the address API returns. */
 function byCity(ids: string[], cityOf: Map<string, string | null>): [string, number][] {
   const counts = new Map<string, number>();
   for (const id of ids) {

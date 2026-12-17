@@ -1,4 +1,4 @@
-// Lead-owned. Mechanical check of how a document words a date, shared by compile (to reject) and selfcheck (to catch a regression).
+// Mechanical check of how a document words a date, shared by compile (to reject) and selfcheck (to catch a regression).
 const MONTHS = ['January', 'February', 'March', 'April', 'May', 'June', 'July', 'August', 'September', 'October', 'November', 'December'];
 const escape = (s: string) => s.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
 

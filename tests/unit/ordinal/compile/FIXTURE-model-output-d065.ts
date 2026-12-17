@@ -1,4 +1,4 @@
-// TEST FIXTURE, hand-written. This is NOT live model output: it stands in for what a model could return for the
+// Hand-written test fixture, not live model output: it stands in for what a model could return for the
 // supplied text of document D065, so the compile pipeline can be tested without a provider.
 import type { RawRule } from '../../../../src/ordinal/compile';
 import { emptyCoverage, rawRule } from './helpers';

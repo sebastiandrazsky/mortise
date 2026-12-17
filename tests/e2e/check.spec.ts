@@ -41,9 +41,8 @@ function watch(page: Page) {
   const problems: string[] = [];
   page.on('console', m => { if (m.type() === 'error') problems.push(`console: ${m.text()}`); });
   page.on('pageerror', e => problems.push(`pageerror: ${e.message}`));
-  // Next.js cancels its own route prefetches (`?_rsc=`) for the nav links; those are not requests the screen depends on.
-  // The screen itself cancels a check that a newer one has superseded (seen on a real network, where two can overlap): an
-  // aborted check is the design, any other failure of it is a problem.
+  // Next.js cancels its own nav-link prefetches (`?_rsc=`); the screen does not depend on them.
+  // The screen aborts a check that a newer one supersedes (two can overlap on a real network); that abort is expected.
   page.on('requestfailed', r => {
     const superseded = r.url().endsWith('/api/v1/check') && r.failure()?.errorText === 'net::ERR_ABORTED';
     if (!r.url().includes('_rsc=') && !superseded) problems.push(`failed: ${r.url()} ${r.failure()?.errorText}`);
@@ -208,7 +207,6 @@ test('keyboard: tab order through the form, the action changes by key, Enter re-
   expect(await focused()).toMatchObject({ id: 'ck-as-of', outline: true });
   await page.keyboard.press('Shift+Tab'); await page.keyboard.press('Shift+Tab');
 
-  // Change the action by key.
   await page.locator('#ck-action').focus();
   await page.keyboard.type(deposit.name === 'collect_security_deposit' ? 'Collect' : 'Charge');
   await expect(page.locator('#ck-action')).toHaveValue(deposit.name);
