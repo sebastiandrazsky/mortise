@@ -1,137 +1,86 @@
 # Mortise
 
-**Live:** https://hack-nation-machine-rehearsal.vercel.app · **Method note:** [one page, PDF](docs/Mortise-Method-Note.pdf) ([source](docs/METHOD.md)) · **Submission files:** [out/](out/) · **Current numbers:** [STATUS.md](STATUS.md)
+Mortise tells software what the law allows before it acts on a rental property. You ask about an action at a property on a given date. The answer says what is permitted (for a deposit or a fee, the allowed range of amounts), which missing facts would change it, and the dates on which it changes. Each part comes with the rule and the quoted sentence of law behind it. Ask about one specific amount and you get a single decision: PASS, BLOCK, REQUIRE or REVIEW.
 
-The legal envelope for actions governed by external law. Software asks what is permitted for an action on a property; Mortise returns the permitted range, the facts that decide it and the dates on which the answer changes, each with the rule and the quoted sentence of law behind it, from quote-verified compiled rules with no model at runtime. Give it one specific amount and date and it answers **PASS, BLOCK, REQUIRE or REVIEW**: the same computation at a single point. Rental housing is the first policy domain: three actions (set rents with a pricing algorithm that uses non-public competitor data, collect a security deposit, charge an application fee) across the 500 sample properties of Hack-Nation 7, Challenge 02 (RealPage Rental Housing Law Navigator).
+Three actions are modeled: setting rents with a pricing algorithm that uses non-public competitor data, collecting a security deposit, and charging an application fee. It was built on the law corpus and the 500 sample properties of Hack-Nation 7, Challenge 02 (RealPage Rental Housing Law Navigator). A language model reads the law at compile time, and its answers are cached in `store/`. Fixed code makes every decision. No model runs when a request is answered.
 
-Underneath is Ordinal, the navigator the challenge scores (the engine, its CLI `npm run ordinal` and the files keep that name): for any of the 500 addresses it says which rental-housing rules apply on a given date, with the exact source sentence, and which addresses each law-change case affects. The gate is a thin layer over that engine and does not change its outputs.
+Underneath is Ordinal, the navigator the challenge scores. For any of the 500 addresses it says which rental-housing rules apply on a given date, with the exact source sentence. The code keeps that name (`src/ordinal/`, `npm run ordinal`).
 
-**Not legal advice.** A prototype that reads public law. Check the cited source before acting.
+Live: https://hack-nation-machine-rehearsal.vercel.app
 
-## The envelope
+Method note: [one page, PDF](docs/Mortise-Method-Note.pdf) ([source](docs/METHOD.md)). Submission files: [out/](out/).
+
+Not legal advice. This is a prototype that reads public law. Check the cited source before acting on an answer.
+
+## Install
+
+Needs Node 22 (`>=22.12.0 <23`) and Python 3 for the check scripts.
 
 ```bash
-curl -s -X POST https://hack-nation-machine-rehearsal.vercel.app/api/v1/envelope -H 'content-type: application/json' -d '{
-  "subject":  { "type": "software_agent" },
-  "action":   { "name": "collect_security_deposit" },
-  "resource": { "type": "property", "id": "<an address_id from /api/addresses>" },
-  "context":  { "as_of": "2026-10-01" }
-}'
+git clone https://github.com/sebastiandrazsky/mortise.git
+cd mortise
+npm ci
 ```
 
-The request is a check request with the amount left out. The response carries:
-
-- `permitted`: the amount's whole range cut into intervals, each with the decision inside it and, where a rule's verified bound ends the interval, that rule, its citation and the words that state the bound ("one and one-half times one month's rent").
-- `decides`: for each fact the record lacks and the answer depends on (unit count, year built), the regions of that fact and what each yields. Supply the fact in `context.facts` and the axis is gone.
-- `timeline`: date intervals covering all time, each with its outcome and the rule event that starts it (a law taking effect, a figure stated for one year running out).
-- `obligations` that attach inside the permitted range, the `review` points that cannot be settled, the quoted `evidence`, and an `envelope_id` that is a hash of the request and the ruleset version: same question, same id.
-
-How it is computed: `envelope()` runs the same decision function as `check()` at every threshold already present in the compiled rules (verified constraint bounds, coverage thresholds, rule dates) and merges neighbours with the same answer. It is enumerated over those thresholds, not derived symbolically. A unit test samples both ends and the middle of every reported interval, for a fifth of the properties and every action, and requires `check()` to return the interval's decision there. "Permitted" means no modeled constraint is violated within the represented coverage; it does not mean legal. Conditional bans and coverage gaps stay REVIEW and appear as REVIEW on every axis. We found no other service returning this for compiled law as of 4 October 2026; that is one afternoon of searching, not proof.
-
-## The check
-
-Against a local server; the same request works against the live URL above.
+## Usage
 
 ```bash
-curl -s -X POST http://127.0.0.1:3000/api/v1/check -H 'content-type: application/json' -d '{
-  "subject":  { "type": "property_manager" },
-  "action":   { "name": "collect_security_deposit", "properties": { "amount_months_rent": 2 } },
-  "resource": { "type": "property", "id": "<an address_id from /api/addresses>" },
+npm run build && npm run start    # http://127.0.0.1:3000
+```
+
+The web app has a Check screen at `/` plus `/portfolio`, `/record`, `/changes` and `/system`. The same answers come from the API. This asks what deposit is allowed at A0008 (1065 Summit Avenue, Jersey City) in a 24-unit building:
+
+```bash
+curl -s -X POST https://hack-nation-machine-rehearsal.vercel.app/api/v1/envelope \
+  -H 'content-type: application/json' -d '{
+  "subject":  { "type": "software_agent" },
+  "action":   { "name": "collect_security_deposit" },
+  "resource": { "type": "property", "id": "A0008" },
   "context":  { "as_of": "2026-10-01", "facts": { "units": 24 } }
 }'
 ```
 
-The response carries `decision`, `permit`, a `decision_id` (a hash of the request and the ruleset version, so the same request always gives the same id; it is not a stored log), the `determining` rules, `obligations`, `review` items naming what cannot be settled, `upcoming` law not yet in force, a per-rule `trace`, the quoted `evidence`, the `facts` used and where each came from, `coverage` including known gaps, and `change_points` (the dates on which the answer can change). `POST /api/v1/checks` runs one action over many properties; `POST /api/v1/envelope` is described above; `GET /api/v1/actions` lists what can be checked.
+The same request works against a local server at `http://127.0.0.1:3000`.
 
-| Decision | Means |
+The answer gives the permitted deposit as two intervals. Up to 1.5 months of rent is REQUIRE, bounded by N.J.S.A. 46:8-21.2 and its words "one and one-half times one month's rent". Anything above is BLOCK. To get one decision for one amount, add `"properties": { "amount_months_rent": 2 }` to `action` and POST to `/api/v1/check`.
+
+| Decision | Meaning |
 |---|---|
-| BLOCK | A rule in force at the property prohibits the action, or caps it below the requested value. |
-| REVIEW | It cannot be settled: a needed fact is missing, a ban depends on something the gate cannot observe (an agreement, coercion), a cap depends on a figure the data lacks, a rule applies that has no verified constraint, a conflict is flagged, or the sources for that place and category are a known gap. |
+| BLOCK | A rule in force prohibits the action, or caps it below the requested value. |
 | REQUIRE | Nothing in force is violated, and duties attach (a receipt, a separate account, a notice). |
+| REVIEW | The answer cannot be settled: a fact is missing, a ban depends on something the system cannot observe (an agreement, coercion), a cap needs a figure the data lacks, a rule has no verified constraint, a conflict is flagged, or the sources for that place and category are a known gap. |
 | PASS | No modeled constraint is in force, or the request is within the modeled limits. It does not mean "legal". |
 
-How a rule becomes something an action can be checked against: `npm run ordinal -- constrain` asks a model, once per rule in the three action categories, for typed constraints (prohibit, limit with a figure, obligation). A constraint is kept only if its quote is a literal slice of the rule's source, a ban's quote contains words that forbid, a duty's quote contains words that require, and every figure is read back out of the quoted words by a fixed parser. Anything else is withheld, and a withheld constraint can only produce REVIEW. The lead read every record of the first pass and rejected three (`store/constraints.review.json`). No model runs at request time; `npm run ordinal -- constrain --offline` replays the step from the committed cache.
-
-Limits of the gate, stated plainly: a verified quote proves the sentence is in the source, not that it was read correctly. Uncertainty resolves to REVIEW, never to a guess. Rent increases, eviction and screening are shown in the property record but are not gated, because their rules are formulas or procedures the gate cannot test. Caller-supplied facts (`units`, `year_built`) are accepted only where the registry has none; a value that contradicts the record is refused.
+[docs/USAGE.md](docs/USAGE.md) covers the response fields, the Ordinal command line, adding a new law and the model settings.
 
 ## How it works
 
 ```
-official/pack (54 supplied texts) + supplemental/ (team-captured pages) + store/ingested (documents added later)
-  -> compile    a language model proposes structured rules; every quote is then found character for character in its source
-  -> consolidate one rule per law per jurisdiction and category; disagreements between documents are flagged, not resolved
-  -> resolve    each address is placed in its legal city with the U.S. Census Geocoder (the mailing city is not trusted)
-  -> apply      fixed code tests dates, jurisdiction and building facts; a missing fact gives "unknown", never a guess
-  -> export     out/rules.json, out/lookups.json, out/changes.json, out/audit.json, out/selfcheck.json
+official/pack (54 supplied texts) + supplemental/ (captured pages) + store/ingested
+  -> compile      a model proposes structured rules; each quote must be found character for character in its source
+  -> consolidate  one rule per law per jurisdiction and category; disagreements between documents are flagged
+  -> resolve      each address is placed in the legal city the U.S. Census Geocoder returns
+  -> apply        fixed code tests dates, jurisdiction and building facts; a missing fact gives "unknown"
+  -> export       out/rules.json, out/lookups.json, out/changes.json, out/audit.json, out/selfcheck.json
 ```
 
-The model extracts. Deterministic code decides. No model output reaches a result or an explanation, and the web app makes no model call.
+A rule is exported only if its quote is the literal slice `text[span_start:span_end]` of its source file. The decision layer in `src/gate/` turns those rules into typed constraints once, and fixed code evaluates every request against them. [docs/PIPELINE.md](docs/PIPELINE.md) has the details and the repository layout.
 
-- A rule is exported only if its quote is the literal slice `text[span_start:span_end]` of its source file. This is checked at extraction and again at export.
-- Status is never stored. `enacted`, `pending` or `failed` plus the dates are stored, and the status for any query date is derived from them.
-- Coverage conditions are data (`requires` / `exempt_if` over year built, unit count and facts the dataset lacks), evaluated in three-valued logic. A building year that straddles a certificate-of-occupancy cutoff is `unknown`.
-- A state rule that yields to a stricter local rule is `superseded` where the local rule applies. A state rule whose text bars conflicting local ordinances sets a conflict flag on both rules for human review.
-- Nothing in `src/` names a test, an organizer rule id or an address id.
+## Limits
 
-## Run it
+Rules exist only where a readable source exists. The pack has no text for Hoboken or Newark, and code-publisher pages refuse scripted reads, so those cities are thin. When the dataset has no unit count or year built, every rule that depends on it is `unknown`. Extraction is one model pass with one quote-repair attempt. A verified quote proves the sentence is in the source. It does not prove the sentence was read correctly. Rent increases, eviction and screening appear in the property record but are not gated, because their rules are formulas or procedures. Nobody has reviewed the corpus or the output with counsel. [docs/PIPELINE.md](docs/PIPELINE.md#known-gaps) lists the known gaps in the data and the extracted rules.
 
-Requires Node 22.
+## Tests
 
 ```bash
-npm ci
-npm run build && npm run start        # http://127.0.0.1:3000
+npm run check                         # typecheck, unit tests (vitest), secret scan, submission verifier
+npx playwright install chromium       # once, for the browser tests
+npm run build && npm run test:e2e     # Playwright tests against the production build
+npm run verify                        # the submission verifier alone, with its report
 ```
 
-Rebuild every output from the committed store, with no model call and no network:
+`scripts/verify-submission.py` checks the three submission files against the official schema and the source texts. It shares no code with the pipeline.
 
-```bash
-npm run ordinal -- compile --offline  # replays the cached extraction (store/extraction)
-npm run ordinal -- resolve --offline  # replays the cached geocoder responses (store/geocode)
-npm run ordinal -- export             # out/rules.json, out/lookups.json, out/audit.json
-npm run ordinal -- diff               # out/changes.json
-npm run ordinal -- selfcheck          # out/selfcheck.json; exits 1 if an invariant fails
-npm run ordinal -- constrain --offline  # store/constraints.jsonl, replayed from store/constraints/ with no model call
-```
+## License
 
-Or all five steps with a one-line summary each: `npm run ordinal -- demo`. An independent check of the three submission files, sharing no code with the pipeline: `npm run verify`.
-
-Other dates: `npm run ordinal -- export --as-of 2027-07-02`. One address: `npm run ordinal -- apply --address A0002 --as-of 2026-10-01`.
-
-Extract again from the documents (calls a model): `npm run ordinal -- compile --force`. Set `ANTHROPIC_API_KEY` (model from `ORDINAL_MODEL`, default `claude-sonnet-5-5`) or `OPENAI_API_KEY`. With no key set, the Claude Code CLI login is used.
-
-### Add a law the system has never seen
-
-```bash
-npm run ordinal -- ingest path/to/new_ordinance.txt --case NEW1   # jurisdiction, category, dates and conditions are read from the text; --case adds a change case for it
-npm run ordinal -- export && npm run ordinal -- diff && npm run ordinal -- selfcheck
-```
-
-The file may be plain text, PDF (`pdftotext`), Word `.docx` or HTML; a converted file is stored as text with a line saying how it was made, and the original is kept beside it. No source change is needed. `rehearsal/run.sh rehearsal/synthetic_cambridge_1.txt 2027-03-02` does this in a throwaway copy of the store with a synthetic ordinance and prints the extracted rule and the affected addresses.
-
-## Checks
-
-```bash
-npm run check       # typecheck, unit tests, secret scan
-npm run test:e2e    # browser tests (run npm run build first)
-```
-
-## Where things are
-
-| Path | What |
-|---|---|
-| `official/pack/` | The organizers' starter pack, unmodified and read-only |
-| `supplemental/` | Pages we captured for manifest rows that had no supplied text, each with its own source header |
-| `store/` | Extraction cache, candidates, consolidated rules, geocoder responses, jurisdiction stacks, added documents |
-| `out/` | Submission files and the audit and selfcheck reports |
-| `src/ordinal/` | The pipeline; `contracts.ts`, `status.ts`, `corpus.ts` are the frozen contract (`docs/CONTRACTS.md`) |
-| `src/gate/` | The decision layer: contract, constraint compile step, `decide()`, trace, coverage gaps |
-| `src/app`, `src/components` | The web interface (`/` check, `/portfolio`, `/record`, `/changes`, `/system`) and the API (`/api/v1/*` for the gate, `/api/*` for the navigator) |
-| `docs/RECONCILIATION.md` | Where the official files and our brief disagree |
-| `STATUS.md` | Current numbers |
-
-## Known limits
-
-- Rules exist only where a readable source exists. The supplied pack has no text for Hoboken or Newark, and code-publisher pages refuse scripted reads, so those cities are thin.
-- When the dataset has no unit count or year built, every rule that depends on it is `unknown`.
-- Extraction is one model pass with one quote-repair attempt. A verified quote proves the sentence exists in the source, not that the structured reading of it is right.
-- The corpus has not been reviewed by counsel, and neither has this output.
+All rights reserved.

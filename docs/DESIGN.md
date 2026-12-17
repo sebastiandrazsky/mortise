@@ -1,15 +1,15 @@
-# Ordinal design system
+# Design system
 
 Describes the interface as built. Not shipped to the browser.
 
 ## Position
-A program proposes an action; Ordinal answers. The interface is that exchange made visible, and nothing else: the request as a sentence, the decision as one word, then why, then the sentence of law that proves it. The machinery (trace, coverage, every other quote, the raw request and response) is one press away and never in the way.
+A program proposes an action and Mortise answers. The interface shows that exchange and nothing else: the request as a sentence, the decision as one word, then why, then the sentence of law that proves it. The machinery (trace, coverage, every other quote, the raw request and response) is one press away and stays closed until asked for.
 
-The references are developer and infrastructure products, not legal software and not dashboards: Linear and Vercel for restraint and type, Stripe and Resend for showing the API beside the product, and the policy playgrounds (Cedar, OPA) as the form-heavy pattern this avoids.
+The references are developer and infrastructure products: Linear and Vercel for restraint and type, Stripe and Resend for showing the API beside the product. The policy playgrounds (Cedar, OPA) are the form-heavy pattern this avoids.
 
 ## Type
-- **Host Grotesk** for everything. Weights 400, 500, 600. Headings are medium, not bold, with tight tracking.
-- **Geist Mono** for ids, citations, dates in lists, and payloads.
+- Host Grotesk for everything. Weights 400, 500, 600. Headings are medium, not bold, with tight tracking.
+- Geist Mono for ids, citations, dates in lists, and payloads.
 - Scale: 12.5 and 13 (labels, meta), 14 to 16 (text), 21 to 22 (summary, quote, rule title), 30 (the request sentence), 44 (page titles), 64 (portfolio counts), and the decision word, which scales with its column from 64 to 136.
 - No serif. A quoted sentence of law is set in the same face, larger, behind a black rule.
 
@@ -33,13 +33,13 @@ Large type needs 3:1 and small type 4.5:1; a browser test checks both on every s
 
 ## Check
 Four steps down the left gutter: Proposed action, Decision, Why, Evidence.
-- **Proposed action.** A sentence. The actor, the action, its amount, the property and the date are the controls; the connecting words are grey. Under it, what the record holds about the building.
-- **Decision.** The word with its shape, then one sentence, then the decision id, ruleset and time in mono. If a fact the caller can supply is missing, its field sits directly under the decision.
-- **Why.** The rules that fixed the outcome: outcome, title, jurisdiction, citation. For REQUIRE, the duties.
-- **Evidence.** The quoted sentence and where it came from.
-- **Over time.** The date needle and the dated points where the law changes; each is one press.
-- **More.** Closed until asked for: other unresolved points, duties, the per-rule trace, coverage.
-- **The API panel** beside it: the exact request, the exact response, a curl. It updates with every change.
+- Proposed action is a sentence. The actor, the action, its amount, the property and the date are the controls; the connecting words are grey. Under it is what the record holds about the building.
+- Decision shows the word with its shape, then one sentence, then the decision id, ruleset and time in mono. If a fact the caller can supply is missing, its field sits directly under the decision.
+- Why lists the rules that fixed the outcome (outcome, title, jurisdiction, citation) and, for REQUIRE, the duties.
+- Evidence is the quoted sentence and where it came from.
+- Over time has the date needle and the dated points where the law changes; each is one press.
+- More stays closed until asked for. It holds other unresolved points, duties, the per-rule trace and coverage.
+- The API panel beside it shows the exact request, the exact response and a curl. It updates with every change.
 
 ## Portfolio
 The same sentence, for every property. Four large counts, the registry as a grid of cells by legal city (the decision shapes), the change points beside it, then a sortable table.
