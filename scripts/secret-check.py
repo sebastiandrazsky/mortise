@@ -3,7 +3,7 @@
 import pathlib, re, subprocess, sys
 root = pathlib.Path(__file__).resolve().parents[1]
 git = subprocess.run(['git', 'ls-files', '-z'], cwd=root, capture_output=True)
-paths = [root / p for p in git.stdout.decode().split('\0') if p] if git.returncode == 0 else [p for p in root.rglob('*') if p.is_file() and not any(x in p.parts for x in ('node_modules', '.next', '.ops', 'test-results', 'backups'))]
+paths = [root / p for p in git.stdout.decode().split('\0') if p] if git.returncode == 0 else [p for p in root.rglob('*') if p.is_file() and not any(x in p.parts for x in ('node_modules', '.next', 'test-results', 'backups'))]
 patterns = [re.compile(r'sk-(?:proj-|ant-)?[A-Za-z0-9_-]{30,}'), re.compile(r'gh[pousr]_[A-Za-z0-9]{30,}'), re.compile(r'-----BEGIN (?:RSA |EC |OPENSSH )?PRIVATE KEY-----')]
 errors = []
 for path in paths:
